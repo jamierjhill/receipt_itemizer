@@ -35,7 +35,7 @@ class RestaurantReceipt:
         self.items.append({
             "name": item_name,
             "price": item_price,
-            "eaters": eaters_list,
+            "eaters": eater_list,
         })
 
     def remove_item(self, item_name):
