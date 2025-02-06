@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+            <div class="flash-messages-container">
+                {% for category, message in messages %}
+                <div class="flash-messages {{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% endwith %}
+
+        <!-- Top Section: Initialize Receipt -->
+        <div class="top-container">
+            <form action="{{ url_for('reset_receipt') }}" method="post" class="reset-form">
+                <button type="submit" class="reset-btn">Reset Receipt</button>
+            </form>
+            <h2>Initialize Receipt</h2>
+            <form action="{{ url_for('initialize_receipt') }}" method="post">
+                <label for="name">Enter Receipt Name:</label>
+                <input type="text" id="name" name="name" required>
+                <label for="eaters">Enter Eaters (comma-separated):</label>
+                <input type="text" id="eaters" name="eaters" required>
+                <input type="submit" value="Initialize Receipt">
+            </form>
+        </div>
+
+        <!-- Bottom Section: Add Item and Receipt Details -->
+        <div class="bottom-container">
+            <!-- Add Item Form -->
+            <div class="form-column">
+                <h2>Add Item</h2>
+                <form action="{{ url_for('add_item') }}" method="post">
+                    <label for="item_name">Item Name:</label>
+                    <input type="text" id="item_name" name="item_name" required>
+                    <label for="item_price">Item Price (£):</label>
+                    <input type="text" id="item_price" name="item_price" required>
+                    <label for="eaters_input">Eaters (comma-separated, or 'ALL'):</label>
+                    <input type="text" id="eaters_input" name="eaters_input" required>
+                    <input type="submit" value="Add Item">
+                </form>
+            </div>
+
+            <!-- Receipt Details -->
+            <div class="receipt-column">
+                <h3>Current Receipt: {{ receipt_data['receipt_name'] }}</h3>
+                <ul>
+                    {% for item in receipt_data['items'] %}
+                        <li>
+                            {{ item['name'] }}: £{{ "%.2f"|format(item['price']) }} 
+                            (shared by {{ ", ".join(item['eaters']) }})
+                            <form action="{{ url_for('remove_item') }}" method="post" style="display: inline;">
+                                <input type="hidden" name="item_name" value="{{ item['name'] }}">
+                                <button type="submit" class="remove-btn">Remove</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p><strong>Total:</strong> £{{ "%.2f"|format(receipt_data['total_sum']) }}</p>
+                <h4>Cost Breakdown Per Person</h4>
+                <ul>
+                    {% for person, amount in receipt_data['per_person_share'].items() %}
+                        <li>{{ person }}: £{{ "%.2f"|format(amount) }}</li>
+                    {% endfor %}
+                </ul>
+
+                <!-- Export to Text -->
+                <form action="{{ url_for('export_receipt_txt') }}" method="get">
+                    <button type="submit" class="export-btn">Export to Text</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
