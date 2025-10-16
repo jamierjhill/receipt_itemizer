@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt Itemizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <h1><i class="fas fa-receipt"></i> Receipt Itemizer</h1>
+                <p>Split your restaurant bills easily and fairly</p>
+                <div class="usage-counter">
+                    <small><i class="fas fa-chart-line"></i> Split <span id="usage-count">0</span> bills</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Setup Section -->
+            <section id="setup-section" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-cog"></i> Setup Receipt</h2>
+                    </div>
+                    <div class="card-body">
+                        <form id="setup-form">
+                            <div class="form-group">
+                                <label for="receipt-name">Receipt Name</label>
+                                <input type="text" id="receipt-name" placeholder="e.g., Dinner at Mario's" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="people-input">People (comma separated)</label>
+                                <input type="text" id="people-input" placeholder="e.g., John, Sarah, Mike" required>
+                                <small>Enter the names of everyone who shared the meal</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-play"></i> Start Itemizing
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Items Section -->
+            <section id="items-section" class="section" style="display: none;">
+                <div class="section-header">
+                    <h2 id="receipt-title">Receipt Items</h2>
+                    <button id="reset-btn" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+
+                <div class="items-container">
+                    <!-- Add Item Form -->
+                    <div class="card add-item-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-plus"></i> Add Item</h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="add-item-form">
+                                <div class="form-group">
+                                    <label for="item-name">Item Name</label>
+                                    <input type="text" id="item-name" placeholder="e.g., Margherita Pizza" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="item-price">Price (£)</label>
+                                    <input type="number" id="item-price" step="0.01" min="0" placeholder="12.50" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Shared by</label>
+                                    <div class="people-selector">
+                                        <label class="checkbox-label">
+                                            <input type="checkbox" id="select-all" checked>
+                                            <span class="checkmark"></span>
+                                            Everyone
+                                        </label>
+                                        <div id="people-checkboxes"></div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-plus"></i> Add Item
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Items List -->
+                    <div class="card items-list-card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-list"></i> Items</h3>
+                            <div class="totals-summary">
+                                <span id="items-count">0 items</span>
+                                <span id="total-amount">£0.00</span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="items-list" class="items-list">
+                                <div class="empty-state">
+                                    <i class="fas fa-shopping-cart"></i>
+                                    <p>No items added yet</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Section -->
+                <div class="card summary-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-pie"></i> Summary</h3>
+                        <div class="export-buttons">
+                            <button class="btn btn-outline" onclick="exportReceipt('json')">
+                                <i class="fas fa-file-code"></i> JSON
+                            </button>
+                            <button class="btn btn-outline" onclick="exportReceipt('csv')">
+                                <i class="fas fa-file-csv"></i> CSV
+                            </button>
+                            <button class="btn btn-outline" onclick="exportReceipt('txt')">
+                                <i class="fas fa-file-alt"></i> TXT
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="person-totals" class="person-totals"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Upload Section (Future Feature) -->
+        <section id="upload-section" class="section" style="display: none;">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-upload"></i> Upload Receipt Image</h2>
+                </div>
+                <div class="card-body">
+                    <div class="upload-area" id="upload-area">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drag and drop a receipt image here</p>
+                        <p class="upload-hint">or click to select a file</p>
+                        <input type="file" id="file-input" accept="image/*" hidden>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
